@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [4.1.3] - 2026-12-09
+
+### Changed
+
+- Text widgets on the ASR CloudWatch dashboard now have a transparent background, the new default in aws-cdk-lib 2.278.0.
+
+### Security
+
+- Upgraded boto3 to 1.43.117, botocore to 1.43.127 and s3transfer to 0.19.3 in the solution and blueprint Lambda layers to mitigate [CVE-2026-111943](https://aws.amazon.com/security/security-bulletins/2026-150-aws/). The CA bundle that botocore ships no longer trusts the AAA Certificate Services root. The blueprint layer now ships its own boto3 instead of using the Lambda runtime's.
+- Upgraded react-router to 8.5.4, aws-cdk-lib to 2.278.0 to mitigate multiple CVEs.
+
 ## [4.1.2] - 2026-11-18
 
 ### Added
