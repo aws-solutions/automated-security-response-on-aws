@@ -421,7 +421,7 @@ describe('member stack', function () {
     it('baseline configuration Lambda function is present', function () {
       template.hasResourceProperties('AWS::Lambda::Function', {
         Handler: 'baseline-configuration/baselineConfigurationHandler.handler',
-        Runtime: 'nodejs22.x',
+        Runtime: 'nodejs24.x',
         Description: 'Uploads Windows security baseline configuration to the Remediation Configuration bucket',
         Timeout: 300,
       });
