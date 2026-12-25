@@ -244,7 +244,7 @@ export class RemediationConfigurationBucket extends Construct {
 
     const baselineConfigFunction = new lambda.Function(scope, 'BaselineConfigFunction', {
       role: baselineConfigRole,
-      runtime: Runtime.NODEJS_22_X,
+      runtime: Runtime.NODEJS_24_X,
       code: getLambdaCode(solutionsBucket, props.solutionTMN, props.solutionVersion, 'asr_lambdas.zip'),
       handler: 'baseline-configuration/baselineConfigurationHandler.handler',
       description: 'Uploads Windows security baseline configuration to the Remediation Configuration bucket',
