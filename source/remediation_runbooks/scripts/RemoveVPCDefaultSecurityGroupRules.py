@@ -26,6 +26,19 @@ class HandlerResponse(TypedDict):
     Message: str
 
 
+def require_unused_group(ec2_client, group_id: str) -> None:
+    paginator = ec2_client.get_paginator("describe_network_interfaces")
+    for page in paginator.paginate(
+        Filters=[{"Name": "group-id", "Values": [group_id]}],
+        PaginationConfig={"PageSize": 5},
+    ):
+        if page["NetworkInterfaces"]:
+            raise RuntimeError(
+                f"Security group {group_id} is associated with a network interface. "
+                "Review dependencies before retrying remediation."
+            )
+
+
 def handler(event: Event, _) -> HandlerResponse:
     try:
         ec2_client = connect_to_service("ec2")
@@ -36,10 +49,12 @@ def handler(event: Event, _) -> HandlerResponse:
         egress_permissions = ip_permissions.get("EgressPermissions")
 
         if ingress_permissions:
+            require_unused_group(ec2_client, group_id)
             ec2_client.revoke_security_group_ingress(
                 GroupId=group_id, IpPermissions=ingress_permissions
             )
         if egress_permissions:
+            require_unused_group(ec2_client, group_id)
             ec2_client.revoke_security_group_egress(
                 GroupId=group_id, IpPermissions=egress_permissions
             )

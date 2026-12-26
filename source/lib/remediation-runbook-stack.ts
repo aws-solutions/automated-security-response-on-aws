@@ -2226,7 +2226,7 @@ export class RemediationRunbookStack extends cdk.Stack {
       );
 
       const ec2ListSecurityGroupsPerms = new PolicyStatement();
-      ec2ListSecurityGroupsPerms.addActions('ec2:DescribeSecurityGroups');
+      ec2ListSecurityGroupsPerms.addActions('ec2:DescribeSecurityGroups', 'ec2:DescribeNetworkInterfaces');
       ec2ListSecurityGroupsPerms.effect = Effect.ALLOW;
       ec2ListSecurityGroupsPerms.addResources('*');
 
