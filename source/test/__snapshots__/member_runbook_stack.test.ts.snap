@@ -22586,6 +22586,8 @@ def handler(event: dict[str, object], context: object) -> HandlerResult:
 ## What does this document do?
 This document removes all inbound and outbound rules from the default security group in an Amazon VPC. A default security group is defined as any security group whose name is \`default\`. If the security group ID passed to this automation document belongs to a non-default security group, this document does not perform any changes to the AWS account.
 
+Before each rule removal, the runbook checks for network interfaces associated with the group. If any interface uses the group or the lookup fails, the runbook stops. Review dependencies and move interfaces to appropriate security groups before retrying.
+
 ## Input Parameters
 * GroupId: (Required) The unique ID of the security group.
 * AutomationAssumeRole: (Required) The ARN of the role that allows Automation to perform the actions on your behalf.
@@ -22644,6 +22646,17 @@ class GetPermissionsResponse(TypedDict):
 class HandlerResponse(TypedDict):
     Status: str
     Message: str
+def require_unused_group(ec2_client, group_id: str) -> None:
+    paginator = ec2_client.get_paginator("describe_network_interfaces")
+    for page in paginator.paginate(
+        Filters=[{"Name": "group-id", "Values": [group_id]}],
+        PaginationConfig={"PageSize": 5},
+    ):
+        if page["NetworkInterfaces"]:
+            raise RuntimeError(
+                f"Security group {group_id} is associated with a network interface. "
+                "Review dependencies before retrying remediation."
+            )
 def handler(event: Event, _) -> HandlerResponse:
     try:
         ec2_client = connect_to_service("ec2")
@@ -22652,10 +22665,12 @@ def handler(event: Event, _) -> HandlerResponse:
         ingress_permissions = ip_permissions.get("IngressPermissions")
         egress_permissions = ip_permissions.get("EgressPermissions")
         if ingress_permissions:
+            require_unused_group(ec2_client, group_id)
             ec2_client.revoke_security_group_ingress(
                 GroupId=group_id, IpPermissions=ingress_permissions
             )
         if egress_permissions:
+            require_unused_group(ec2_client, group_id)
             ec2_client.revoke_security_group_egress(
                 GroupId=group_id, IpPermissions=egress_permissions
             )
